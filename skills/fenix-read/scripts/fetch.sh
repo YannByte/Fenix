@@ -1,22 +1,17 @@
 #!/usr/bin/env bash
-# Fetch a URL as Markdown.
+# 读取 URL 并输出 Markdown。
 #
-# Privacy-first cascade:
-#   Default (no --use-proxy): local extractor only. URL is never sent to a
-#   third party. Best quality when readability-lxml + html2text are pip-
-#   installed; degrades to a stdlib-only stripper otherwise.
+# 默认从来源站点读取并在本地提取。安装 readability-lxml 和 html2text 时
+# 优先使用正文提取，否则使用 Python 标准库。
 #
-#   With --use-proxy: tries local first, then the DeepSeek Fetch API when
-#   DEEPSEEK_API_KEY is set, then defuddle.md, then r.jina.ai.
-#   Use this for JS-heavy pages, X/Twitter, paywalls, or anything the local
-#   extractor cannot reach. Be aware: the URL is sent to those third-party
-#   services and may be cached or logged. Never feed sensitive URLs through
-#   --use-proxy.
+# 仅在用户同意且 URL 公开时使用 --use-proxy。本地提取失败后，先尝试已配置的
+# DeepSeek Fetch API，再尝试 defuddle.md 和 r.jina.ai。服务可能记录或缓存 URL。
+# 认证、内部或其他敏感链接只走已授权的来源通道。
 #
-# Every tier writes a structured stderr line:
-#   [fetch] tier=<local|defuddle|jina> status=<ok|fail|skip> reason="..."
+# 标准错误中的诊断：
+#   [fetch] tier=<local|deepseek|defuddle|jina> status=<ok|fail|skip> reason="..."
 #
-# Usage:
+# 用法：
 #   fetch.sh <url> [proxy_url]
 #   fetch.sh --use-proxy <url> [proxy_url]
 set -euo pipefail
@@ -27,7 +22,7 @@ if [ "${1:-}" = "--use-proxy" ]; then
   shift
 fi
 
-URL="${1:?Usage: fetch.sh [--use-proxy] <url> [proxy_url]}"
+URL="${1:?用法：fetch.sh [--use-proxy] <url> [proxy_url]}"
 PROXY="${2:-}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -79,7 +74,7 @@ cat "$LOCAL_ERR" >&2 2>/dev/null || true
 
 # Without --use-proxy, stop here. No third-party extraction service is used.
 if [ "$USE_PROXY" -eq 0 ]; then
-  echo "[fetch] status=fail reason=\"local extractor failed; rerun with --use-proxy to try defuddle.md and r.jina.ai (URL will be sent to those services)\"" >&2
+  echo "[fetch] status=fail reason=\"本地提取失败。若 URL 公开且用户同意，可用 --use-proxy 重试，URL 会发给所用的第三方服务\"" >&2
   exit 1
 fi
 

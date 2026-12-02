@@ -4,7 +4,7 @@ description: "设计和改进面向人或 AI Agent 的产品，覆盖用户任�
 license: LICENSE
 ---
 
-# Fenix Design
+# Fenix 产品设计
 
 从用户要完成的事情出发，设计入口、操作、反馈和结果，再选择合适的界面与实现方式。按任务交付设计方案、可试用原型、实现或审阅意见。
 

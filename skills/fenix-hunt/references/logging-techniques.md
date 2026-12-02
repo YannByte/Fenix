@@ -1,37 +1,19 @@
-# Logging Techniques for Debugging
+# 日志诊断
 
-Every log answers a yes/no question about a hypothesis: "if this prints X before Y, hypothesis A holds; otherwise A is dead." A log that cannot rule a hypothesis in or out is noise.
+## 选择证据
 
-## Discriminating Content
+只记录能区分假设的信息，例如事件顺序、触发分支、关键状态和错误码。在入口、缓存命中、状态变更、异步回调或外部服务边界取样。使用可关联但不敏感的标识，不记录凭据、个人信息和完整请求。
 
-Log what discriminates between hypotheses: ordering (sequence number or timestamp), input identity key, branch taken, old-vs-new state transition, and error code plus context. Place logs at boundaries where behavior should be predictable (handler entry/exit, cache hit or miss with key, state setter with old value and caller, async callback entry, external API result) rather than in tight-loop interiors. Never log credentials, PII, or full request/response bodies.
+时序问题先记录单调时间或顺序号、开始和结束、线程与队列。添加日志改变故障表现时，检查时序、生命周期和并发。
 
-For race conditions, flicker, or intermittent failures, also capture event identity, monotonic ordering, start and end (not just "it ran"), and thread/task/queue identity. If adding a log changes the behavior, that is evidence of a timing, lifecycle, or concurrency problem, not "logging side effects" to dismiss.
+## 运行器内才出现的故障
 
-## Runner-Only Failures
+比较独立运行和 Make、CI 或调度器内的工作目录、输入、退出状态和环境差异。优先构建最小复现，显式选择诊断字段。
 
-当脚本只在 Make、CI 或其他运行器中失败时，先比较工作目录、输入、退出状态和环境差异。优先在最小复现中记录必要的边界状态，不直接对整条流水线开启命令跟踪。
+确需 `set -x` 时，只跟踪隔离且确认不含敏感数据的片段，在敏感命令前关闭。Shell 会记录展开后的参数，事后脱敏无法撤回已输出的内容。先用合成值验证输出位置与关闭方式。核对 Bash 版本的支持，在当前子进程中配置，按任务保存或清理诊断文件。
 
-确需 `set -x` 时，只在已隔离、确认不含凭据或个人数据的最小范围启用，敏感步骤前关闭。Shell 会在变量展开后记录命令，原始输出可能包含请求头、Token 或完整参数；事后脱敏不能撤销已经输出的泄露。先用合成值确认记录范围、输出位置与关闭方式。
+## 原生应用卡死
 
-核对实际 Bash 版本支持的跟踪功能，不能假定所有非交互 Shell 都使用相同机制。只在当前任务的子进程中配置诊断，不修改永久 Shell 配置；日志限制为必要内容和长度，并按任务约定保存或清理。不能排除敏感展开时，改用明确选择字段的诊断。
+重走真实入口，记录冷启动、切换、空闲唤醒、窗口与权限等触发条件。可用时在卡死期间采集线程样本和资源数据，检查主线程等待、计算、分配或同步 I/O。重点核对首屏、生命周期回调、文件与图标读取、定时器及输入遮罩的结束路径。
 
-## Native App Freeze Mode
-
-Activate when a desktop or mobile native app reports beachball, not responding, tab-switch freeze, first-open lag, idle wake stall, overlay lockup, or a screenshot shows a frozen app.
-
-Evidence to collect before changing code:
-
-1. Exact user path and version: first launch versus warm launch, the tab or window transition, idle duration, permissions, display count, and any setting that makes the freeze disappear.
-2. Runtime capture while frozen: `sample <process>`, recent app logs, CPU and memory footprint, thread count, and whether the main thread is blocked, spinning, or allocating.
-3. First-frame surface: view body work, first `.task`, synchronous icon or metadata lookup, filesystem scans, URL parent walks, notification callbacks, and app/window wake handlers.
-4. Blast search after the fix: grep the same API shape across the repo, especially path parent walks, synchronous icon loading, metadata reads in render paths, and callbacks that run on the main thread.
-
-Common native freeze traps:
-
-- Launch, terminate, permission, audio, display, or workspace notifications doing path walks, icon lookup, filesystem scans, or process enumeration on the main thread.
-- First paint hydrating a full app list, directory tree, media thumbnail set, or system status table before showing an interactive shell.
-- An input-lock or full-screen overlay without a guaranteed teardown path for Escape, app deactivation, permission denial, process termination, and window close.
-- Timer or sampler work that survives hidden windows, long idle periods, sleep/wake, or app reactivation.
-
-Compile-only and source-only checks are insufficient for this mode. The outcome must include the runtime capture, the root-cause frame or state transition, the focused regression guard, and any sibling matches that were fixed or explicitly left safe.
+修复后在实际运行中复查原触发条件和受影响入口。没有捕获现场时说明证据限制。

@@ -1,32 +1,13 @@
 #!/usr/bin/env python3
-"""Validate an incident ledger and print the replay plan for review evals.
+"""验证事故台账，并可生成审阅回放计划。
 
-An incident ledger is a Markdown table, one row per defect that reached users
-or a published build. Each row names the fix commit, the introducing commit
-when known, the earliest layer that should have caught it, and the test or
-gate that catches it now. This helper checks that every row still holds:
+检查编号唯一性、Reported 日期、Fixed 和 Introduced 提交、Layer 以及 Caught by 的反引号引用。测试声明支持 Python、Shell／Bats 和 JS／TS。其他声明形式需要提供门禁文件路径。声明存在仅证明引用可解析。
 
-- the ID is unique and the Reported cell, when present, is a YYYY-MM-DD date;
-- Fixed is a commit that resolves, and Introduced is `unknown` or a commit;
-- Layer is one of the ledger's declared layers;
-- every backticked catcher in "Caught by" is an existing workspace file path
-  or a recognized declaration in a Python, shell/Bats, or JS/TS test file.
-  Unsupported declaration forms and languages require an explicit gate path.
-  Declaration recognition does not prove that a test runs or catches a defect.
+层级依次取自 --layers、台账的 <!-- layers: ... --> 声明或默认值。浅克隆时只检查无法解析的提交格式。--plan 输出修复前的版本和改动文件。
 
-In a shallow clone commits cannot be resolved, so they are shape-checked and
-the summary says so. `--plan` prints, per row, the pre-fix revision and the
-files the fix touched, which is what a review replay runs against.
+脚本只读。所有行有效时退出 0，有无效行时退出 1，参数错误或台账不存在时退出 2。
 
-Layers come from `--layers a,b,c`, else from a `<!-- layers: a, b, c -->`
-comment in the ledger, else DEFAULT_LAYERS. Prose that explains the layers
-is not parsed; the comment is the declaration.
-
-Pure stdlib. Read-only. Exit 0 when every row holds, 1 when any row fails,
-2 on usage errors or a missing ledger.
-
-Run as: python3 <skill-base-dir>/scripts/incident_ledger.py --root <project>
-"""
+用法：python3 <skill-base-dir>/scripts/incident_ledger.py --root <project>"""
 
 from __future__ import annotations
 
@@ -261,11 +242,11 @@ def plan(root: Path, text: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Validate an incident ledger.")
-    parser.add_argument("--root", default=".", help="project root (default: .)")
-    parser.add_argument("--ledger", default=DEFAULT_LEDGER, help=f"ledger path (default: {DEFAULT_LEDGER})")
-    parser.add_argument("--layers", help="comma-separated allowed layers; overrides the ledger's Layers line")
-    parser.add_argument("--plan", action="store_true", help="print the replay plan after validating")
+    parser = argparse.ArgumentParser(description="验证事故台账。")
+    parser.add_argument("--root", default=".", help="项目根目录，默认为当前目录")
+    parser.add_argument("--ledger", default=DEFAULT_LEDGER, help=f"事故台账路径，默认值为 {DEFAULT_LEDGER}")
+    parser.add_argument("--layers", help="用逗号分隔允许的层级，覆盖台账中的层级声明")
+    parser.add_argument("--plan", action="store_true", help="验证后打印审阅回放计划")
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()

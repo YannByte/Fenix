@@ -1,4 +1,4 @@
-"""Check Fenix source metadata and local Markdown link targets."""
+"""检查 Fenix 技能元数据、清单与 Markdown 本地链接。"""
 
 import argparse
 import os

@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-"""Project audit signals (Phase 1) for /fenix-check audit mode.
+"""审计目标项目并输出结构化线索。
 
-Walks a project root and emits structured signal blocks to stdout.
-Each block ends with `status: PASS|WARN|FAIL|N/A` so the LLM driving the
-4-axis Linus-style scorecard can skim quickly.
+每个区块以 status: PASS|WARN|FAIL|N/A 结尾。脚本只读，出现审计问题时仍返回 0。
 
-Pure stdlib. Read-only. Exits 0 even on WARN/FAIL so the harness does
-not confuse "finding surfaced" with "script broken".
-
-Run as: python3 skills/fenix-check/scripts/audit_signals.py --root <path>
-"""
+用法：python3 skills/fenix-check/scripts/audit_signals.py --root <path>"""
 
 from __future__ import annotations
 
@@ -733,7 +727,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--root", type=Path, default=Path.cwd(),
-        help="Project root to audit (default: current working directory)",
+        help="待审计项目的根目录，默认使用当前目录",
     )
     args = parser.parse_args()
     root = args.root.resolve()

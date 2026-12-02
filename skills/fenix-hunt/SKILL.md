@@ -3,11 +3,11 @@ name: fenix-hunt
 description: "定位报错、崩溃、性能问题和回归的根因，并在已有授权内修复与验证。用于故障诊断，不用于代码审阅或主观视觉偏好。"
 license: LICENSE
 metadata:
-  when_to_use: "排查, 报错, 崩溃, 回归, 截图回归, 判断错误原因, 判断为什么报错, 反复修不好, debug, regression, used to work, broke after update, why broken, not working, what's wrong, fix error, stack trace, 以前是好的"
+  when_to_use: "报错、崩溃、回归、升级后失效、截图异常、性能退化、错误栈排查、故障反复出现"
   dispatch_intent: "错误、崩溃、回归、运行边界和性能诊断"
 ---
 
-# Fenix Hunt
+# Fenix 故障诊断
 
 先用证据定位故障，再在授权范围内修复。报告根因、采取的动作和实际验证结果。
 

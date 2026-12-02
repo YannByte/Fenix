@@ -3,11 +3,11 @@ name: fenix-learn
 description: "研究陌生领域或整理多份材料，交付有来源的研究笔记、参考资料和文稿。不用于简单查找或单个文件的阅读。"
 license: LICENSE
 metadata:
-  when_to_use: "学习一下, 深入研究, 研究一下, 整理成文章, 把这批材料整理, 一站式参考, 一篇就够, 整理成长文, research, deep dive, help me understand, compile sources, unfamiliar domain"
+  when_to_use: "深入研究、学习陌生领域、比较来源、整理多份材料、撰写参考笔记或文章"
   dispatch_intent: "多源研究、陌生领域理解和材料整理"
 ---
 
-# Fenix Learn
+# Fenix 研究与整理
 
 围绕研究问题收集和理解材料，交付有来源、可解释的笔记、参考资料或文稿。解释概念之间的关系，不只拼接摘要。
 

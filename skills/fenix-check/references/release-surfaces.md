@@ -1,27 +1,15 @@
-# Release Surface Review Methods
+# 命令、安装与发布检查
 
-Loaded on demand from `/fenix-check` when a diff or release question touches one of these surfaces. The fill-in template shapes live in `project-context.md`; this file owns the review method.
+## CLI 命令
 
-## CLI Command Surface
+按变更范围检查帮助、版本、参数、退出状态、输出流、结构化格式、非交互执行、配置优先级和安装后的命令入口。写入命令还要核对预览、授权、作用对象、部分失败、重试和恢复。清理或删除时验证用户能否识别候选项，并确认数据实际可恢复或可重建。
 
-Check command contract and installed-runtime behavior, not just library tests: help/version, subcommands/flags, exit codes, stdout/stderr, JSON/schema output, TTY/non-interactive paths, env/config precedence, shebang/executable bit, PATH shim, and package-manager install path when applicable.
+## 安装与打包
 
-For mutating CLI commands, also run the Safety Sink Review (see `project-context.md`): dry-run or confirmation path, operation log or rollback story, retry/idempotency, signal/partial-failure handling, and test-mode guards for auth prompts or real system changes. For cleanup, uninstall, prune, reset, or cache-removal commands, add two checks before approval: can a normal user verify each selected item is safe, and is the deleted content locally rebuildable rather than a downloaded dependency or user data? If either answer is no, require narrower matching, explicit user selection, or leave the item visible but non-destructive.
+确认用户实际获得产物的渠道和安装入口。按项目约定生成产物，检查脚本、引用、模板、清单与执行权限，排除缓存、日志和无关输出。核对生成或验证缓存是否覆盖新增输入，缓存有疑问时在隔离副本中用已覆盖的输入作对照。
 
-## Packaged Install Surface
+改动影响安装时，在隔离目录用项目支持的方法安装并调用最小入口，核实资源和命令可达。环境限制导致无法运行时说明具体缺口。
 
-Verify the installed runtime contract, not just the source tree:
+## 返工或取消后的发布候选
 
-1. Identify the install path a real user will get: package manager, release archive, marketplace entry, plugin source path, or installer script default ref.
-2. Build or regenerate the package exactly as project docs require, then inspect the archive or generated mirror for every new script, reference, template, rule, manifest, and executable bit. When a build or test pass is cached, trace newly bundled resources and test fixtures into the cache key too. In a disposable copy, change one new input and one known-covered input separately as controls: a changed package or test input must invalidate the reused pass, even if the verifier and key share the same incomplete list.
-3. Run an isolated install smoke when the surface is installable: fresh temp home/config/cache, add the marketplace or package, install the skill or plugin, list it, and invoke the smallest command or entrypoint that proves scripts and references resolve from the installed path.
-4. Filter generated mirrors and archives for cache/noise files such as `__pycache__`, `*.pyc`, `.pytest_cache`, `.ruff_cache`, `.mypy_cache`, `.DS_Store`, local logs, and screenshots unless the project explicitly ships them.
-5. If network, auth, or host tooling prevents the install smoke, state the missing layer as a blocker or gap. Do not replace installed-runtime proof with manifest JSON, source tests, or a successful local import.
-
-## Reworked Or Cancelled Release Gate
-
-1. Lock the review base to the last public stable tag or release artifact, then review through current `HEAD`. Do not limit the review to recent commits or the latest local diff.
-2. Record the exact base, `HEAD`, dirty state, origin sync, version fields, generated artifacts, release notes, package contents, CI, and remote distribution state. If any state changes mid-review, refresh the range and rerun the fast gates.
-3. Review by shipped risk surface: user-reported regressions, crash or hang paths, destructive operations, privilege or permission boundaries, background workers, startup or first-frame work, update feeds, package contents, and public support claims.
-4. Output two release decisions, not one: whether the preview or beta can keep taking user testing, and whether stable release prep can start.
-5. Every conclusion must name blockers, deferrable maintenance, commands that ran, and runtime or user-smoke coverage. Source tests alone cannot prove a reworked UI/native release ready.
+以实际渠道的上一公开稳定版本为基线，查看完整候选范围、当前分支与远端、生成物、包、更新源和 CI。按真正分发的行为复查崩溃、启动、状态、权限、删除、更新及支持声明。需要时分别给出继续预览测试和准备稳定发布的结论，注明阻塞项与实际运行证据。

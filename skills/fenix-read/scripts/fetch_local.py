@@ -1,25 +1,9 @@
 #!/usr/bin/env python3
-"""Local URL → Markdown extractor. Privacy-preserving tier 1 for fetch.sh.
+"""直接访问来源站点，在本地提取 Markdown。
 
-Two paths, picked at runtime:
+安装 readability-lxml 和 html2text 时优先使用正文提取。否则用 Python 标准库移除无关 HTML。依赖客户端渲染或登录的页面可能提取失败，按已有授权选择其他读取方式。
 
-1. **Best path**: `readability-lxml` + `html2text` installed. Extract main
-   content via readability scoring, convert to clean Markdown. Quality close
-   to defuddle.md / r.jina.ai for static pages.
-
-2. **Fallback path**: stdlib only. Strip HTML tags, collapse whitespace, drop
-   <script>/<style>/<nav>/<footer>. Quality is poor for JS-heavy pages and
-   complex layouts, but works for simple article-style HTML without any
-   third-party dependency.
-
-JS-rendered pages (X/Twitter, paywalled news, SPA) are out of reach for both
-paths. Use `fetch.sh --use-proxy` for those.
-
-Exit codes:
-  0  success, markdown on stdout
-  1  fetch or extraction failed; reason on stderr
-  2  invocation error (missing URL)
-"""
+退出码 0 表示已向标准输出写入 Markdown，1 表示读取或提取失败，2 表示调用参数错误。"""
 
 from __future__ import annotations
 
@@ -157,12 +141,12 @@ def extract_with_stdlib(html: str, url: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("url", help="URL to fetch")
+    parser.add_argument("url", help="要读取的 URL")
     parser.add_argument(
         "--prefer",
         choices=("auto", "readability", "stdlib"),
         default="auto",
-        help="Force a specific extractor (default: auto = readability if installed, else stdlib)",
+        help="指定提取器。默认 auto 优先使用已安装的 readability，否则使用标准库",
     )
     args = parser.parse_args()
 

@@ -1,13 +1,13 @@
 ---
 name: fenix-health
-description: "审计 Agent 指令、配置、Hook、MCP 与 AI 辅助开发的可维护性。用于配置失效、指令漂移和验证缺口检查；不用于应用故障诊断或 PR 审阅。"
+description: "审计 Agent 指令、配置、Hook、MCP 与 AI 辅助开发的可维护性。用于配置失效、指令漂移、验证缺口或跨文件指令精简。"
 license: LICENSE
 metadata:
-  when_to_use: "检查claude, 检查codex, 检查pi, Codex 配置, Pi 配置, agent instructions, 健康度, 配置检查, 配置对不对, AI coding 腐化, Claude ignoring instructions, Pi coding agent, check config, settings not working, audit config"
+  when_to_use: "检查 Claude、Codex 或 Pi 配置、Agent 未遵循指令、钩子或 MCP 异常、指令漂移、验证缺口、可维护性审计、跨文件指令精简"
   dispatch_intent: "指令与配置漂移、工具控制、验证缺口和可维护性"
 ---
 
-# Fenix Health
+# Fenix Agent 健康检查
 
 检查 Agent 配置、指令加载和 AI 辅助开发的可维护性，区分配置问题、运行问题与证据不足。审计默认只报告，不修改项目或个人配置。
 
@@ -18,6 +18,8 @@ metadata:
 从摘要采集开始。用户要求深入审计，或具体问题需要更多证据时，再对相关部分深入；不因文件、技能或服务数量多而升级。涉及增加历史读取或显著成本时，先说明实际范围；范围未获授权时先确认。
 
 读取[采集与运行](references/collection.md)，从目标项目目录执行本技能的采集器。它需要 Bash、Python 3 或 Windows 启动器；缺失依赖和不可用数据记为覆盖缺口，不等同于产品故障。
+
+需要精简整套规则、技能或指令加载结构时，使用 `instructions` 范围并读[指令精简](references/prune.md)。单份提示词的改写使用可用的 `fenix-prompt` 或原生编辑能力。
 
 ## 审计规则
 

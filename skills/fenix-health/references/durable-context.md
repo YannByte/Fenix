@@ -1,21 +1,9 @@
-# Durable Context Preflight
+# 历史上下文
 
-Shared preamble for every skill that reads optional memory or prior-decision context. Each `SKILL.md` links to this file and then adds skill-specific guidance.
+用户引用记忆、既有决策或明确路径时才读取相关摘要。项目已有明确的记忆入口且对任务有帮助时，可以使用该入口。先看索引，只打开必要的摘要，不猜测机器上的目录或查阅原始会话。
 
-## Scope
+用当前代码、日志、测试、渲染结果或远端状态核实记忆中的事实。发现冲突时说明依据，以当前证据判断。
 
-Read durable context when the user names memory, a prior decision, or a memory path, or when the project exposes an obvious local memory summary (a `MEMORY.md` or a documented memory directory). List titles first and open at most one or two summaries; do not hard-code machine-specific memory roots, and do not read raw transcripts. Treat cross-project entries as transferable patterns, not as facts about this project.
+记忆可以帮助理解偏好和旧决策。写入、提交、推送、发布、公开回复或删除按当前任务仍有效的授权执行，历史记录不能扩大授权。
 
-## Current state wins
-
-Current code, diff, screenshots, logs, tests, docs, CI, remote state, and live probes always override memory, including memory the runtime injects on its own. A remembered fact is a lead to re-verify, never evidence. When current state conflicts with a remembered claim, name the conflict and follow current state.
-
-## Memory is not authorization
-
-Memory may explain preferences, but it must never grant or broaden authorization for writes, commits, pushes, publishing, public replies, deletion, or other state changes. Live task instructions and current project rules decide authorization, including explicit authorization still in force for the same unfinished goal. Historical phrases such as `push` or `check` are context to re-evaluate, not reusable action tokens.
-
-## Redaction gate
-
-When turning prior chats, durable memory, or cross-project notes into reusable guidance, promote only workflow rules. Strip raw transcript text, screenshots, local paths, project-specific commands, issue or PR numbers, release tags, commit hashes, private product boundaries, paid or license details, support routing, user names, and one-machine state.
-
-If an example is necessary, use neutral placeholders such as `ExampleCLI`, `ExampleApp`, `<issue>`, `<release>`, or `<command>`. Do not copy a private answer, maintainer reply, screenshot observation, or project-specific incident as a durable rule.
+提炼公共规则时，只保留可迁移的方法和必要约束。移除原始会话、截图、私有路径与命令、编号、版本、提交、未公开的产品和账号信息。需要例子时使用中性名称和占位符。

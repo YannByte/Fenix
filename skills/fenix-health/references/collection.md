@@ -8,7 +8,7 @@
 - `HEALTH_SCOPE=auto`：包含当前项目历史信号；摘要只扫描候选窗口中的近期历史，深入模式扫描可取得的既往项目会话。
 - 默认使用摘要。深入模式保留同一范围；跨项目扫描需要单独的明确授权。
 
-## macOS／Linux
+## 在 macOS 或 Linux 上运行
 
 ```bash
 HEALTH_SCOPE=instructions  # 按本次审计范围改为 auto
@@ -31,7 +31,7 @@ BASH_ENV= ENV= /bin/bash -p "$HEALTH_SCRIPT" "$HEALTH_SCOPE"
 BASH_ENV= ENV= /bin/bash -p "$HEALTH_SCRIPT" "$HEALTH_SCOPE" deep
 ```
 
-## Windows
+## 在 Windows 上运行
 
 ```powershell
 $HEALTH_SCOPE = "instructions"  # 按本次审计范围改为 auto

@@ -1,23 +1,9 @@
 #!/usr/bin/env python3
-"""Fetch Feishu/Lark document as Markdown via Feishu Open API.
+"""通过飞书开放接口读取文档并转换为 Markdown。
 
-Default path:
-    pip install requests
+需要 requests、FEISHU_APP_ID、FEISHU_APP_SECRET，以及 docx:document:readonly 和 wiki:wiki:readonly 权限。已有 lark-cli 用户授权时，可用 lark-cli docs +fetch --doc <feishu_url> 读取。
 
-Setup:
-    export FEISHU_APP_ID=your_app_id
-    export FEISHU_APP_SECRET=your_app_secret
-    App needs: docx:document:readonly, wiki:wiki:readonly
-
-Alternative user-login path:
-    npm install -g @larksuite/cli
-    lark-cli auth login
-    lark-cli docs +fetch --doc <feishu_url>
-
-Usage:
-    python3 fetch_feishu.py <feishu_url>
-    python3 fetch_feishu.py <feishu_url> --json
-"""
+用法：python3 fetch_feishu.py <feishu_url> [--json]"""
 
 import sys
 import json
@@ -33,9 +19,8 @@ except ImportError:
 API = "https://open.feishu.cn/open-apis"
 TIMEOUT = 20
 LARK_CLI_HINT = (
-    "For user-login access instead of app credentials, install/configure lark-cli "
-    "(npm install -g @larksuite/cli && lark-cli auth login), then run "
-    "lark-cli docs +fetch --doc <feishu_url>."
+    "如需用用户账号读取，请在已有授权下用 npm install -g @larksuite/cli 安装，"
+    "用 lark-cli auth login 登录，再运行 lark-cli docs +fetch --doc <feishu_url>。"
 )
 
 
@@ -48,11 +33,11 @@ def get_token():
     app_secret = os.environ.get("FEISHU_APP_SECRET")
     missing = []
     if requests is None:
-        missing.append("Python package requests not installed; run: pip install requests")
+        missing.append("缺少 Python 依赖 requests，可用 pip install requests 安装")
     if not app_id or not app_secret:
-        missing.append("FEISHU_APP_ID or FEISHU_APP_SECRET not set")
+        missing.append("未设置 FEISHU_APP_ID 或 FEISHU_APP_SECRET")
     if missing:
-        return None, "; ".join(missing) + f". {LARK_CLI_HINT}"
+        return None, "，".join(missing) + f"。{LARK_CLI_HINT}"
     resp = requests.post(f"{API}/auth/v3/tenant_access_token/internal",
                          json={"app_id": app_id, "app_secret": app_secret},
                          timeout=TIMEOUT)
@@ -248,9 +233,9 @@ def to_markdown(r):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: fetch_feishu.py <feishu_url> [--json]", file=sys.stderr)
-        print("  Default requires: pip install requests plus FEISHU_APP_ID and FEISHU_APP_SECRET", file=sys.stderr)
-        print(f"  Alternative: {LARK_CLI_HINT}", file=sys.stderr)
+        print("用法：fetch_feishu.py <feishu_url> [--json]", file=sys.stderr)
+        print("需要 requests、FEISHU_APP_ID 和 FEISHU_APP_SECRET。", file=sys.stderr)
+        print(LARK_CLI_HINT, file=sys.stderr)
         sys.exit(1)
 
     result = fetch_feishu(sys.argv[1])

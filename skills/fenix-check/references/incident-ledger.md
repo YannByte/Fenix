@@ -1,10 +1,6 @@
-# Incident Ledger And Review Evals
+# 事故台账与审阅回放
 
-Loaded from `check` when a fix targets a defect that reached users or a published build, when a review prompt, skill, reviewer persona, or model changes, or when the user asks whether review is catching what it should. The project's own ledger and layer names win over this shape.
-
-## The ledger
-
-A project that ships to users keeps one table, conventionally `docs/incidents.md`, with one row per defect that reached a user or a published build. The row lands in the same change as the fix; a fix without its row is incomplete in a project that keeps the ledger.
+项目维护事故台账时，为已影响用户或分发构建的缺陷记录其表现和回归验证。沿用项目的路径、字段和顺序。以下是检查器支持的示例。
 
 ```markdown
 ## Incidents
@@ -13,27 +9,15 @@ A project that ships to users keeps one table, conventionally `docs/incidents.md
 
 | ID | Reported | Symptom | Introduced | Fixed | Layer | Caught by |
 |---|---|---|---|---|---|---|
-| I-01 | 2026-01-02 | What the user saw, in their words | unknown | 1a2b3c4d | unit | `test_name_that_fails_on_the_old_code` |
+| I-01 | 2026-01-02 | 用用户原话描述观察到的故障 | unknown | 1a2b3c4d | unit | `test_name_that_fails_on_the_old_code` |
 ```
 
-- `Symptom` is the observed failure, not the mechanism.
-- `Introduced` is the commit that brought the defect in, or `unknown`; it measures how long defects stay in.
-- `Layer` is the earliest layer that should have caught it, from the project's ordered list (earliest first). The retro question is which layer missed it, never who wrote it.
-- `Caught by` names, in backticks, the test or gate that now fails on the pre-fix code: a test function or test title, or a gate script's repository path. A row with no live catcher is a note, not coverage.
+`Symptom` 写可观察症状。`Introduced` 写引入提交，查不到时用 `unknown`。`Layer` 写最早应当检出的层级。`Caught by` 使用反引号指向实际测试名称或门禁文件路径。
 
-Validate it with `python3 <skill-base-dir>/scripts/incident_ledger.py --root <project>`: unique IDs, dates, commits that resolve (shape-checked only in a shallow clone, which it says), layers from the `<!-- layers: ... -->` declaration or `--layers`, and catchers that are existing workspace files or recognized declarations in Python, shell/Bats, or JS/TS test files, including non-ignored new files. Other languages and declaration forms need an explicit gate path; finding a declaration does not prove that it executes or catches the defect. Wire it into the project's fast check so a renamed or deleted test fails its row instead of silently orphaning it. Projects may keep their own checker with a stricter catcher resolver; the contract is the same.
+需要时运行 `python3 "<skill-base-dir>/scripts/incident_ledger.py" --root "<project>"`。检查器核对编号、日期、提交、层级和测试或文件引用。浅克隆、未支持的声明和仅存在的测试均有证据边界。按项目实际入口证明测试能检出旧缺陷。
 
-## Replay eval
+## 审阅回放
 
-The ledger is the regression suite for review itself. Rerun it when a review prompt, skill, persona, or model changes, and before trusting a new reviewer:
+变更审阅提示或模型后，可用 `--plan` 取得各行的修复前版本和相关文件。把旧版本置于隔离工作树，给审阅者同样的材料，不提前告知预期答案。对照先前已知故障和有依据的正常改动，统计检出、误报和未决项。
 
-1. `incident_ledger.py --plan` prints each row's pre-fix revision (`<Fixed>^`) and the files the fix touched.
-2. Run the changed reviewer on those files as they were at that revision, from a detached worktree, without telling it the symptom.
-3. Count recovered rows: a row is recovered when a finding names the defect at the right place with a trigger that matches the symptom. Report recovered over total, per layer, beside the previous run's count.
-4. 使用已经过独立检查、具有明确正确性依据的正常改动作为对照。已合并且没有后续修复记录，不足以证明不存在缺陷。逐条复核对照中的发现，区分真实遗漏缺陷与误报，再报告误报数和未决项；不要为了提高指标压掉有效问题。
-
-A drop in recovered rows blocks adopting the change until explained. Record the run's counts where the project keeps review history, not in the ledger rows.
-
-## Recurring classes
-
-When two incidents, or two review rounds, share a bug class, the next fix belongs at the source: a lint rule, a source gate that enumerates the call sites, a type, or a routed project rule, with the earlier rows pointing at that one catcher. Another per-site test beside the last one is not the fix.
+已合并且未被后续修复的改动仍可能含缺陷。逐项复核新增发现。检出下降时先查输入、环境或规则变化，再决定是否采用新版。重复缺陷优先检查是否能在共同边界预防，回放记录按项目约定保存。

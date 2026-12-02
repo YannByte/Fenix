@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude PreToolUse hook that blocks remote-download-to-shell pipelines."""
+"""Claude PreToolUse 钩子，用于拦截通过管道直接执行远程下载内容的命令。"""
 
 from __future__ import annotations
 
@@ -331,8 +331,8 @@ def main() -> int:
     if not isinstance(command, str) or not pipes_download_to_shell(command):
         return 0
     print(
-        "Blocked: piping a remote download directly into a shell. "
-        "Download to a file, review it, then run it explicitly.",
+        "Blocked: 已拦截通过管道直接执行远程下载内容的命令。"
+        "请先下载为文件并检查内容，再明确执行。",
         file=sys.stderr,
     )
     return 2

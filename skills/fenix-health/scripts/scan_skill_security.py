@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scan skill instruction surfaces and emit bounded, non-authoritative receipts."""
+"""扫描技能指令并输出有界的风险线索，供人工复核。"""
 
 from __future__ import annotations
 

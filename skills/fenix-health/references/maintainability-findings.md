@@ -8,6 +8,7 @@
 - `verifier_evidence` 缺失、`hollow_verifiers` 或 `wrapper_findings` 需要结合实际改动判断。只有重要风险需要验证却确实缺失时才报告，不因缺少 Makefile 或某种文件结构判为失败。
 - `context_status: UNKNOWN` 需要继续核对约束与风险，`NOT_APPLICABLE` 不代表已全面验收。文件大小、TODO 数量和模块形状只是调查线索。
 - 对生成物漂移、失效命令和规则不可达，指出实际位置、影响及最小修复。不要从采集器统计直接提出大范围重构。
+- `path_rules_matching_nothing` 只反映本次扫描及支持的选择器。先核对排除路径、待生成文件与宿主实际匹配规则，再判断约束是否不可达。
 
 ## 规则与重复故障
 
@@ -25,17 +26,15 @@ macOS／Linux 摘要与深入检查：
 
 ```bash
 BASH_ENV= ENV= /bin/bash -p "${HEALTH_SCRIPT%/*}/check-maintainability.sh" . summary
-BASH_ENV= ENV= /bin/bash -p "${HEALTH_SCRIPT%/*}/check-maintainability.sh" . deep
 ```
 
 Windows 对应入口：
 
 ```powershell
 & "$POWERSHELL" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "$HEALTH_LAUNCHER" maintainability . summary
-& "$POWERSHELL" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "$HEALTH_LAUNCHER" maintainability . deep
 ```
 
-按所选深度执行其中一个，不要求连续运行两个。
+需要深入检查时，将命令末尾的 `summary` 换成 `deep`。
 
 ## 文档引用
 

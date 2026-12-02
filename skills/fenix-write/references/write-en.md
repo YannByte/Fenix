@@ -1,150 +1,27 @@
-> Use these patterns to identify AI-like writing, not as a checklist or automatic replacement table. Follow the writing rules in `SKILL.md`: preserve meaning, authorial voice and genre; leave natural sentences alone. Repeated patterns matter more than a word used once.
+# 英文写作
 
-## English Scenario
+保留事实、作者视角、语气和文体。自然准确的句子可以原样保留。
 
-Eliminate predictable AI writing patterns. Write like a human: varied, imperfect, specific.
+## 词句
 
-### Core Rules
+- 删除只起强调作用的起手语和副词。用具体动作与主体说清事实，保留承担含义的限定、并列和对照。
+- 下面的英文写法用于识别套话，按语境处理。正式术语、引用、产品名称和真实对照保留原意。
+- 默认减少用来装饰的 emoji。引文、作者刻意表达、渠道惯例和用户明确要求可保留。
+- 有类比时核对映射是否准确、读者是否能用它理解下一层含义。保留能说明关系的类比。
+- 个人经历用作者视角，不把 “I” 改成劝告读者的 “you”。保留真实情绪，不加总结式感言。
 
-1. **Cut filler phrases.** Remove throat-clearing openers ("It's worth noting", "Notably,", "Importantly,"), emphasis crutches, and adverbs that only signal emphasis. Keep adverbs that carry real meaning.
-2. **Break formulaic structures.** Avoid binary contrasts, negative listings, dramatic fragmentation, rhetorical setups, false agency.
-3. **Use concrete subjects.** People, software and physical objects can all do things. Remove agency that obscures who acted or how something works; do not force a human subject into every technical sentence.
-4. **No vague declaratives.** "The reasons are structural", "The reality is simpler", "History is clear": name the specific thing and show the evidence before the conclusion. No lazy extremes ("every," "always," "never") doing vague work.
-5. **Preserve viewpoint.** An author's experience stays "I"; translating it as "you" can turn a personal account into unsolicited advice.
-6. **Keep natural rhythm.** Repair fragment-heavy or repetitive prose without quotas for sentence length, list size or paragraph endings.
-7. **Trust readers.** Cut hand-holding, but keep uncertainty, attribution and conditions that limit a claim.
-8. **Preserve emotional meaning.** A personal conviction or heartfelt ending can sound quotable and still belong. Keep its warmth and force; cut added stock morals, not the author's feelings. Translation must carry the emotion as well as the facts.
-9. **Do not replace one formula with another.** “Human” does not mean slangy, quirky, or performatively casual.
-10. **Use emoji according to purpose and voice.** Remove gratuitous emphasis by default; preserve quoted emoji, deliberate authorial expression, and emoji required by the user, genre, or channel.
+| 常见写法 | 可选表达 |
+| --- | --- |
+| “It's worth noting that …” | 直接写相关事实 |
+| “leverage”／“utilize” | “use”，或写清实际动作 |
+| “streamline” | “simplify”，或写明省掉的步骤 |
+| “delve into” | “examine”／“look at” |
+| “The result? Devastating.” | “The result was devastating.” |
+| “The data wants a cleaner narrative.” | 写明数据支持的结论或作出决定的人 |
+| “Experts argue …” | 给出实际作者、出处和支持的事实 |
 
-### Word Choice
+## 段落与结构
 
-Examples, not exhaustive -- any word used to signal importance rather than to say something is suspect.
+将同一观点集中到最有依据的位置。删除反复回顾、制造悬念、无依据的宏大叙事和工整套句。列表、比喻、问句和短句按其作用使用。自然的技术英语如 “The tool reads the file” 可保留。
 
-**Overused emphasis adverbs (cut these when they only signal importance, not every adverb):**
-"quietly", "deeply", "fundamentally", "remarkably", "arguably", "certainly", "really", "just", "literally", "genuinely", "honestly", "simply", "actually"
-
-> NO: "quietly orchestrating workflows"
-> OK: Say what it does. Drop the adverb.
-
-**AI vocabulary: replace with plain language:**
-
-| Avoid | Use instead |
-|-------|-------------|
-| delve (into) | examine, look at, explore |
-| leverage (as verb) | use |
-| utilize | use |
-| robust | strong, reliable, solid |
-| streamline | simplify, cut |
-| harness | use, apply |
-| navigate (challenges) | handle, address |
-| unpack | explain, examine |
-| paradigm | system, approach, model |
-| synergy | combination, cooperation |
-| ecosystem | community, network, field |
-| tapestry | mix, combination |
-| landscape | situation, field, area |
-| game-changer | significant, important |
-| deep dive | analysis, examination |
-| moving forward | next, from now |
-
-**Pompous copulas: use "is" instead:**
-> NO: "serves as", "stands as", "marks", "represents"
-> OK: "is"
-
-### Sentence Structures to Avoid
-
-Examples, not exhaustive -- any construction that performs insight rather than delivers it belongs here.
-
-**Negative parallelism**: the single most common AI tell:
-> NO: "It's not bold. It's backwards." / "Not because X, but because Y." / "The question isn't X. The question is Y." / "Not a bug. Not a feature. A fundamental design flaw."
-> OK: State Y directly. Drop the negation entirely.
-
-**Rhetorical self-questions:**
-> NO: "The result? Devastating." / "The worst part? Nobody saw it coming."
-> OK: State it: "The result was devastating."
-
-**Anaphora abuse**: repeating the same sentence opener:
-> NO: "They assume that... They assume that... They assume that..."
-> OK: Combine or restructure. One statement, clear subject.
-
-**Tricolon abuse**: rule of three, used three times back to back:
-> NO: "Products impress people; platforms empower them. Products solve problems; platforms create worlds." / "Apple didn't build Uber. Facebook didn't build Spotify. Stripe didn't build Shopify."
-> OK: Make the point once, cleanly. One example is enough.
-
-**False ranges:**
-> NO: "From innovation to cultural transformation" (what's in between?)
-> OK: List the two things directly, or pick one.
-
-**Dramatic fragmentation**: manufactured emphasis via fragments, inside a sentence or as whole paragraphs:
-> NO: "He published this. Openly. In a book. As a priest." / "These weren't just products. And the software side matched. Then it professionalised."
-> OK: Complete sentences. Trust content over presentation.
-
-**False agency**: a metaphor substitutes for the actual mechanism:
-> NO: "The data wants a cleaner narrative."
-> OK: Name what the data supports or who made the decision. "The tool reads the file" is ordinary technical English and stays.
-
-### Tone Patterns to Avoid
-
-**False suspense transitions:**
-> NO: "Here's the kicker." / "Here's the thing." / "Here's where it gets interesting."
-> OK: Make the point. No buildup.
-
-**Patronizing analogies:**
-> NO: "Think of it like a highway system for data." / "Think of it as a Swiss Army knife."
-> OK: Explain the concept directly. If an analogy helps, test it against three criteria before keeping it: (1) remove it and the paragraph collapses: it is load-bearing, not decorative; (2) push it one layer deeper and it still holds; (3) the reader gets it without further explanation. If it fails any of these, drop the analogy and state the idea directly.
-
-**Futurist invitation:**
-> NO: "Imagine a world where every tool you use has a quiet intelligence behind it..."
-> OK: Describe what actually exists or what you're actually proposing.
-
-**False vulnerability**: performative self-awareness:
-> NO: "And yes, I'm openly in love with the platform model"
-> OK: Real vulnerability is specific and uncomfortable. Skip the polish.
-
-**Grandiose stakes inflation:**
-> NO: "This will fundamentally reshape how we think about everything." / "will define the next era of computing"
-> OK: Say what it actually does.
-
-**Pedagogical hand-holding**, including the sentence that announces a list or classification:
-> NO: "Let's break this down step by step." / "Let's unpack what this really means." / "Community data is an interesting piece. Diversity has to cover..." / "One detail is easy to miss. 'Output action' can mean..."
-> OK: Start with the content: "Community data needs to cover different lighting, camera angles and rooms."
-
-**Vague attributions:**
-> NO: "Experts argue..." / "Industry reports suggest..." / "Observers have cited..."
-> OK: Name the expert, link the report, quote the person. If you can't, you don't have a source.
-
-**Invented concept labels**: compound labels that sound analytical but aren't grounded:
-> NO: "the supervision paradox" / "the acceleration trap" / "workload creep"
-> OK: Describe the thing directly. Don't name it as if it's an established term.
-
-### Paragraph & Composition Patterns to Avoid
-
-**Bold-first bullets**: every bullet starts with a bolded phrase:
-> NO: "**Security**: Environment-based configuration..." / "**Performance**: Lazy loading..."
-> OK: Write bullets as sentences, or drop the bold. Not every list needs labels.
-
-**Fractal summaries**: "what I'm going to tell you; what I'm telling you; what I just told you":
-> NO: "In this section, we'll explore... [3000 words later] ...as we've seen in this section." / "In conclusion..." / "To sum up..."
-> OK: Skip the preview and the recap. Write the content, then end without announcing the ending.
-> Exception: a single closing sentence in a TL;DR that orients non-specialist readers to the structure ahead ("The rest of this piece follows X in order...") is intentional navigation, not a fractal summary. Keep it; flag it at most, but do not delete without author approval.
-
-**The dead metaphor**: one metaphor used 10 times across a piece:
-> NO: "The ecosystem needs ecosystems to build ecosystem value."
-> OK: Use a metaphor once, then move on.
-
-**One-point dilution**: same argument restated 10 ways across 4000 words:
-> OK: Say it once. Add evidence or move on.
-
-**"Despite its challenges..." formula:**
-> NO: "Despite these challenges, the initiative continues to thrive."
-> OK: Either address the challenges or don't raise them.
-
-**Meta figure and diagram explanations:**
-> NO: "This diagram lists the sensor stack of a humanoid robot. With it in view, the previous problems become easier to place."
-> NO: "I made this diagram with ChatGPT Image2. Seeing the representations side by side makes the differences easier to grasp."
-> NO: "This timeline shows the evolution... That is one of the reasons I find this field more interesting..."
-> OK: The image or timeline itself. Let the surrounding judgment or personal project anchor carry the weight. Keep creation-process details only if they are themselves part of the story.
-
-**Re-anchoring after cutting recaps (long-form articles):**
-Keep concrete project details when cutting recaps, but do not add another callback to the same project at every section ending. A callback earns its place only when it adds a consequence or limitation not already explained.
+图表说明补上图中未表达的关系、限制或含义。长文可以用短导读帮助读者定位内容，摘要按用途选择正文或作者已经给出的关键句，不为了换一个说法再写一遍。最后核对改写没有改变事实、确定程度和读者行动。

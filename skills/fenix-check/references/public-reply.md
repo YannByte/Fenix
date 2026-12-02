@@ -1,8 +1,9 @@
-# Public Reply Mechanics (maintainer, issue or PR)
+# 公开回复操作
 
-Used by Triage Mode and Ship / Release Follow-through for the actions around a reply. The reply body belongs to `/fenix-write` Public Reply Mode; without `/fenix-write`, open with `@<login>` and at most one short thanks, match the opener's language, and give one or two sentences naming the exact ship state and the reporter's next step, each true at the moment of posting. `AGENTS.md` or `CLAUDE.md` in the target repo overrides this shape.
+仅对已有授权的评论、编辑和关闭操作使用本资料。回复稿使用可用的 `fenix-write` 或原生写作能力。以实际托管平台的工具和项目约定为准。
 
-1. Resolve `@<login>` from `gh issue view` / `gh pr view --json author` before posting, and re-read the live item there rather than replying from memory. When requesting logs, crash dumps, screenshots, or local-state archives, ask only for the minimum non-sensitive public facts; use a private support channel only when the project's public context provides one. Choose a next step the reporter can perform with the reported failure or accessibility constraint still present; do not require disabling the assistive capability they need to follow it. This applies even when `/fenix-write` is unavailable.
-2. Edit your own comment in place (`PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}`) only while nobody has replied after it. Once the reporter or anyone else has replied, post a new comment instead of rewriting history; never delete and repost unless the old text must disappear.
-3. After posting or editing, re-read the comment body, author, target item, and issue/PR state. The public action is not complete without that receipt.
-4. Close only when the fix is shipped, already available in the latest release, the report is invalid, the report is a duplicate, or the maintainer explicitly asked for closure. Otherwise leave it open with the next-release acknowledgement.
+发送前重读目标 Issue 或 PR，确认作者、状态和对应的分发版本。需要诊断材料时，只请求最低限度的非敏感事实。仅在项目有公开说明时引导用户前往私密支持渠道，保证下一步在现有故障或无障碍条件下可执行。
+
+编辑自己发出的评论前核对后续对话。已有他人回复时，用新评论补充修正，保留对话脉络。发送或编辑后读回正文、身份、目标和状态。
+
+按项目约定与用户授权判断是否关闭。缺少分发或处置依据时保留待处理状态，说明下一步。

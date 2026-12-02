@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Fetch WeChat public account article as Markdown using Playwright + BeautifulSoup.
+"""通过 Playwright 和 Beautiful Soup 读取微信公众号文章。
 
-Requirements:
-    pip install playwright beautifulsoup4 lxml
-    playwright install chromium
+需要 playwright、beautifulsoup4、lxml 和 Playwright 使用的 Chromium。
 
-Usage:
-    python3 fetch_weixin.py <url>
-    python3 fetch_weixin.py <url> --json
-"""
+用法：python3 fetch_weixin.py <url> [--json]"""
 
 import sys
 import json
@@ -24,7 +19,7 @@ async def fetch(url: str) -> dict:
         from playwright.async_api import async_playwright
         from bs4 import BeautifulSoup
     except ImportError as e:
-        return {"error": str(e) + "\nRun: pip install playwright beautifulsoup4 lxml && playwright install chromium"}
+        return {"error": f"{e}\n补齐依赖：pip install playwright beautifulsoup4 lxml && playwright install chromium"}
 
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
@@ -93,7 +88,7 @@ def to_markdown(r: dict) -> str:
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: fetch_weixin.py <url> [--json]", file=sys.stderr)
+        print("用法：fetch_weixin.py <url> [--json]", file=sys.stderr)
         sys.exit(1)
 
     result = asyncio.run(fetch(sys.argv[1]))

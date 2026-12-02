@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
-"""Scan a verifier log for stale external paths and suggest cache-clean commands.
+"""在验证日志中查找指向已失效临时路径的引用，并给出诊断建议。
 
-Detects /tmp/ and /private/tmp/ file references that no longer exist; these are
-the signature of stale worktrees pointed at by a verifier (golangci-lint cache,
-go build cache, npm cache, etc.).
-
-Run as: python3 check_verifier_output.py ROOT LOG_FILE
-"""
+用法：python3 check_verifier_output.py ROOT LOG_FILE"""
 
 from __future__ import annotations
 
@@ -24,8 +19,8 @@ TMP_RE = re.compile(r"(^|/)(private/)?tmp/")
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", help="Repo root")
-    parser.add_argument("log_file", help="Verifier log to scan")
+    parser.add_argument("root", help="仓库根目录")
+    parser.add_argument("log_file", help="待扫描的验证日志")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -75,7 +70,7 @@ def main() -> int:
         if "npm" in lower or "node_modules" in lower:
             actions.append("npm cache verify")
         if not actions:
-            actions.append("rerun the verifier after removing stale temporary worktrees")
+            actions.append("核对临时工作树是否已失效，处理后从当前项目重新验证")
 
     status = "WARN" if stale_paths else "PASS"
 

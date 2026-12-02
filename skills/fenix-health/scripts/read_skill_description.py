@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print one bounded SKILL.md description, including YAML block scalars."""
+"""读取一份 SKILL.md 的用途说明，支持 YAML 多行字符串并限制读取范围。"""
 
 from __future__ import annotations
 

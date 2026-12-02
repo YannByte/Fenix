@@ -4,7 +4,7 @@ description: "起草、改写、校对、翻译和审阅面向人的文章、文
 license: LICENSE
 ---
 
-# Fenix Write
+# Fenix 写作与审阅
 
 为读者写清楚事情，保留作者的意思和声音。按受众、用途和文体写作，去掉模型惯用的套话、翻译腔和修辞模板。
 
@@ -26,7 +26,7 @@ license: LICENSE
 | 场景 | 资料 |
 | --- | --- |
 | 中文 | [中文写作](references/write-zh.md) |
-| 英文 | [English writing](references/write-en.md) |
+| 英文 | [英文写作](references/write-en.md) |
 | 操作步骤、API 说明、故障排查 | [技术说明](references/write-technical.md) |
 | 中英翻译或双语核对 | [双语一致性](references/write-zh-bilingual.md) |
 | 多语言产品与界面文案 | [产品本地化](references/write-product-localization.md) |

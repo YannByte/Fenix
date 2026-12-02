@@ -1,17 +1,8 @@
-# Long-form Article Mode
+# 长文改写
 
-Loaded from `write` when the input is a long draft that needs structural work before line edits.
+读完整稿件和用户要求后，再判断是否需要改变章节顺序。标题、表格或配图多并不说明需要重组。
 
-Activate when: a long article needs structural review. Multiple headings or images alone do not authorize restructuring.
-
-Read the whole article to distinguish useful explanation from repeated conclusions, table re-reads and generic endings. Preserve the strongest version of a supported point. Do not assume a long article is padded or set a target fraction to delete.
-
-Workflow:
-
-1. **Map first, read-only.** Before editing anything, read the whole article and list every `##` section, table, list, and image. Flag three structural problems: cross-section repetition (same checklist / judgment list / core claim in 2+ sections), table re-reading (a section whose prose walks the rows of the table above it), and whole redundant sections or paragraphs.
-2. **Test the paragraph's contribution.** Experience, emotion, personal conviction, qualifications and explanations can all carry a paragraph. Lack of a new fact or source is not grounds for cutting it. Check whether an edit loses the author's stance or emotional intensity, as well as factual meaning. A shorter, more neutral draft can be a worse one. Keep the maker's hands-on perspective: personal verified pitfalls, concrete costs, and real tradeoffs are far more valuable than AI-generated exhaustive taxonomies or recapping already-established concepts. Deliberate series titles or column names are authorial choices, not AI pattern flags.
-3. **Respect the editing scope.** Read-only requests get proposed change-points. Explicit rewrite requests authorize edits within that scope; do not ask again for routine sentence cuts. Name whole-paragraph cuts in the diff summary, and ask before deleting a section or reorganizing headings unless that structural work was requested.
-4. **Then line-level de-AI**, section by section, using the relevant language references. For mirrors, check both meaning and native rhythm.
-5. **Return the requested artifact.** For repository edits, preserve frontmatter, code, media, links and substantive explanations, run the project's applicable checks, and report the scoped diff. A pasted-text rewrite returns the prose. Use the punctuation helper for formatting and review its findings in context without changing technical examples to satisfy a style rule.
-
-Work through a long article in reviewable edits rather than replacing the whole draft in one pass. Apply [write-zh.md](write-zh.md) for Chinese prose and preserve the author's hand-tuned phrasing where it already works.
+- 找出跨章节复述、逐行复述表格和没有新作用的段落。保留最有依据的一处，核对删减是否抹掉经历、情绪、语气或限制条件。
+- 只审阅时指出位置与修改建议。用户授权改写时按范围处理，重组结构或删除整节超出原请求时再确认。
+- 结构确定后按成稿语言润色。核对标题、正文、图注与语言版本，保留字段、代码、媒体和链接。
+- 按请求返回成稿或修改文件。影响内容或结构的实质改动可简要说明，不按字数配额删段。

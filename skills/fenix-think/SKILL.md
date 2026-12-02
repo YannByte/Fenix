@@ -3,11 +3,11 @@ name: fenix-think
 description: "将想法整理为需求判断、架构方案或实施计划。用于可行性分析、方案取舍和执行交接；不用于故障诊断或局部小改动。"
 license: LICENSE
 metadata:
-  when_to_use: "出方案, 给方案, 怎么设计, 用什么方案, 有没有必要, 值不值得, what's the best approach, plan this, how should I, should we keep this"
+  when_to_use: "出方案、架构设计、实施计划、比较做法、判断是否值得做或保留、编写实施交接"
   dispatch_intent: "需求与架构方案、价值判断、可执行计划和交接"
 ---
 
-# Fenix Think
+# Fenix 方案与取舍
 
 把想法整理成有依据的判断或可执行方案。先明确目标与约束，再推荐实现方向；只做规划时不修改实现。
 

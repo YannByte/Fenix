@@ -1,4 +1,4 @@
-"""Fenix checkout inventory, scoped verification and local skill installation."""
+"""盘点 Fenix 工作区、按范围验证和安装本地技能。"""
 
 import argparse
 import json
@@ -162,10 +162,10 @@ def install_local(root, destination, apply=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("scope", help="Read-only Git checkout inventory")
-    check = commands.add_parser("verify", help="Run checks and stop on first failure")
+    commands.add_parser("scope", help="只读盘点 Git 工作区")
+    check = commands.add_parser("verify", help="运行检查，首项失败时停止")
     check.add_argument("--scope", choices=["repository", "full"], required=True)
-    install = commands.add_parser("install", help="Preview local links; --apply installs")
+    install = commands.add_parser("install", help="预览本地链接，指定 --apply 后安装")
     default_home = Path(os.environ.get("CODEX_HOME") or str(Path.home() / ".codex"))
     install.add_argument("--dest", type=Path, default=default_home / "skills")
     install.add_argument("--apply", action="store_true")

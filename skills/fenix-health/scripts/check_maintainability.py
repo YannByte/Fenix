@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""AI maintainability audit: project shape, context surface, verification surface,
-decision artifacts, drift markers, generated mirrors, and markdown links.
+"""检查项目结构、指令、验证、决策记录、生成物漂移和文档引用。
 
-Run as: python3 check_maintainability.py [ROOT] [summary|deep]
-"""
+文件大小、数量和缺少索引等信号需结合实际风险判断。
+
+用法：python3 check_maintainability.py [ROOT] [summary|deep]"""
 
 from __future__ import annotations
 
@@ -835,10 +835,10 @@ def verification_surface(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", nargs="?", default=".", help="Repo root (default: cwd)")
+    parser.add_argument("root", nargs="?", default=".", help="仓库根目录，默认使用当前目录")
     parser.add_argument(
         "mode", nargs="?", default="summary", choices=("summary", "deep"),
-        help="Output detail level",
+        help="输出详细程度",
     )
     args = parser.parse_args()
     root = Path(args.root).resolve()

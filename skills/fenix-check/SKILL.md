@@ -3,11 +3,11 @@ name: fenix-check
 description: "审阅代码差异、PR、整库质量和交付就绪状态，处理 Issue／PR 分流及已授权的提交、推送和发布。不用于根因诊断或文稿润色。"
 license: LICENSE
 metadata:
-  when_to_use: "review, 看看代码, 检查一下, 合并前, 看看issue, 看看PR, release, publish, push, 发布, 提交, close issue, 关闭issue, release reaction, 发布表情, before merge, 值得发布, code review, code-review, audit, 项目体检, 项目评分, scorecard"
+  when_to_use: "代码审阅、合并前检查、议题或拉取请求分流、项目审计与评分、提交、推送、发布、判断是否发版、关闭议题、添加发布反馈"
   dispatch_intent: "差异审阅、Issue／PR 分流、质量审计和已授权交付"
 ---
 
-# Fenix Check
+# Fenix 审阅与交付
 
 审阅当前改动及其影响，给出有证据的问题或交付结论。审阅、审计和就绪检查本身不授权修复、提交或对外操作。
 
@@ -31,7 +31,7 @@ metadata:
 | 场景 | 资料 |
 | --- | --- |
 | 整理项目验证命令、受保护文件、分发渠道或风险要求 | [项目上下文](references/project-context.md) |
-| Issue／PR 队列分流 | [队列处理](references/mode-triage.md) |
+| 单个或多个仓库的 Issue／PR 队列分流 | [队列处理](references/mode-triage.md) |
 | 判断是否值得发版，或已授权提交、推送、发布 | [交付流程](references/mode-ship.md) |
 | 整库审计或评分 | [项目审计](references/mode-audit.md) |
 | CLI、安装器、技能、插件或包内容改变 | [命令与安装面](references/release-surfaces.md)中匹配的部分 |

@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""Web search and page fetch through the DeepSeek Search/Fetch API.
+"""通过 DeepSeek 接口搜索或读取网页。
 
-Opt-in third-party tier: the query or URL is sent to DeepSeek and billed per
-successful request. Needs DEEPSEEK_API_KEY; without it the script exits 2 and
-nothing leaves the machine.
+仅在已有授权时使用。查询或 URL 会发给 DeepSeek，费用以服务方规则为准。缺少 DEEPSEEK_API_KEY 时退出 2，不发送请求。
 
-Usage:
+用法：
   deepseek.py search "<query>" [--count N] [--content] [--json]
   deepseek.py fetch <url> [--json]
 
-Every run writes one structured stderr line:
-  [fetch] tier=deepseek status=<ok|fail> reason="..."
-"""
+标准错误中的诊断保留 [fetch]、tier、status 与 reason 字段。"""
 
 import argparse
 import json
@@ -81,7 +77,7 @@ def main(argv=None):
     s = sub.add_parser("search")
     s.add_argument("query")
     s.add_argument("--count", type=int, default=10)
-    s.add_argument("--content", action="store_true", help="include page bodies")
+    s.add_argument("--content", action="store_true", help="请求页面正文")
     s.add_argument("--json", action="store_true")
     f = sub.add_parser("fetch")
     f.add_argument("url")

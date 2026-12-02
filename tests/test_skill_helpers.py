@@ -2,6 +2,7 @@
 
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -74,6 +75,81 @@ class SkillHelperTests(unittest.TestCase):
         valid = self.command(command)
         self.assertEqual(valid.returncode, 0, valid.stderr)
         self.assertIn("doc references: ok", valid.stdout)
+
+    def test_health_doc_refs_resolve_in_the_owning_skill(self):
+        skill = self.standalone("fenix-health")
+        command = [sys.executable, str(skill / "scripts/check_doc_refs.py"), str(self.project)]
+        owner = self.project / "skills/owner"
+        (owner / "references").mkdir(parents=True)
+        (owner / "references/guide.md").write_text("# Guide\n", encoding="utf-8")
+        (owner / "SKILL.md").write_text("Read `references/guide.md`.\n", encoding="utf-8")
+        root_guide = self.project / "AGENTS.md"
+        root_guide.write_text("Read `references/guide.md`. Install `@scope/pkg` or `@scope/<pkg>`.\n",
+                              encoding="utf-8")
+        result = self.command(command)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        other = self.project / ".agents/skills/other"
+        other.mkdir(parents=True)
+        (other / "SKILL.md").write_text("Read `references/guide.md`.\n", encoding="utf-8")
+        result = self.command(command)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(".agents/skills/other/SKILL.md:1", result.stdout)
+        self.assertNotIn("MISSING: AGENTS.md", result.stdout)
+
+    def test_health_path_rules_report_unmatched_only_within_scan_budget(self):
+        skill = self.standalone("fenix-health")
+        context = runpy.run_path(str(skill / "scripts/check_agent_context.py"))
+        summarize = context["summarize_rule_context"]
+        summarize.__globals__["_AUDIT_ROOT"] = self.scratch.resolve()
+        summarize.__globals__["_AUDIT_HOME"] = self.scratch.resolve()
+        roots = []
+        for scope, pattern in (("project", "missing/**"), ("global", "other-project/**")):
+            rule_dir = self.scratch / scope if scope == "global" else self.project / ".claude/rules"
+            rule_dir.mkdir(parents=True)
+            (rule_dir / "scoped.md").write_text(f"---\npaths:\n  - '{pattern}'\n---\nRule.\n",
+                                                encoding="utf-8")
+            (rule_dir / "always.md").write_text("Always loaded.\n", encoding="utf-8")
+            roots.append((scope, rule_dir.resolve()))
+        (self.project / "actual.txt").write_text("fixture\n", encoding="utf-8")
+        status, lines = summarize(roots, self.project.resolve())
+        self.assertEqual(status, "WARN")
+        self.assertIn("path_rules_matching_nothing: 1", lines)
+        self.assertIn("always_loaded_rule_scope: project=1 global=1", lines)
+        self.assertIn("  path rules match no file in the scanned project: project:scoped.md", lines)
+        (self.project / "missing").mkdir()
+        (self.project / "missing/example.txt").write_text("fixture\n", encoding="utf-8")
+        status, lines = summarize(roots, self.project.resolve())
+        self.assertEqual(status, "PASS")
+        self.assertIn("path_rules_matching_nothing: 0", lines)
+        summarize.__globals__["MAX_CONTEXT_MATCH_EVALUATIONS"] = 0
+        _, lines = summarize(roots, self.project.resolve())
+        self.assertIn("path_context_match_budget_exhausted: yes", lines)
+        self.assertIn("path_rules_matching_nothing: 0", lines)
+
+    def test_health_moved_lines_distinguishes_relocation_from_deletion(self):
+        skill = self.standalone("fenix-health")
+        guide = self.project / "AGENTS.md"
+        guide.write_text("# Guide\nMove this requirement.\nRetain this constraint.\n", encoding="utf-8")
+        for args in (["init", "-q"], ["add", "--", "AGENTS.md"],
+                     ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                      "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"]):
+            result = self.command(["git", *args])
+            self.assertEqual(result.returncode, 0, result.stderr)
+        command = [sys.executable, str(skill / "scripts/check_moved_lines.py"), "HEAD"]
+        guide.write_text("# New heading\nRetain this constraint.\n", encoding="utf-8")
+        destination = self.project / "skills/example/references"
+        destination.mkdir(parents=True)
+        (destination / "scope.md").write_text("Move   this requirement.\n", encoding="utf-8")
+        result = self.command(command)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        guide.write_text("# Guide\n", encoding="utf-8")
+        result = self.command(command)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("moved_lines_missing: 1", result.stdout)
+        self.assertIn("'AGENTS.md':3", result.stdout)
+        result = self.command([*command, "--head", "HEAD"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_skill_scanner_reports_benign_and_override_material(self):
         skill = self.standalone("fenix-health")

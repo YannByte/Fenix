@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
-"""Deterministic release-gate signals for /fenix-check Ship mode.
+"""核对代码库中能静态验证的发布前提。
 
-Emits the machine-checkable half of the Release Gate 2.0 matrix as labelled
-blocks, each ending with `status: PASS|WARN|FAIL|N/A`, so the reviewer can
-paste evidence instead of re-deriving it. Judgment surfaces (distribution
-lane, package contents, release assets, registry state) stay with the skill.
+结果使用 status: PASS|WARN|FAIL|N/A。脚本只读且不联网，发现风险时仍返回 0。另行验证实际包内容、发布资产和分发状态。
 
-Pure stdlib. Read-only. No network. Exits 0 even on WARN/FAIL so the harness
-does not confuse "finding surfaced" with "script broken".
-
-Run as: python3 skills/fenix-check/scripts/release_gate.py --root <path>
-"""
+用法：python3 skills/fenix-check/scripts/release_gate.py --root <path>"""
 
 from __future__ import annotations
 
@@ -384,7 +377,7 @@ def changelog_mentions(root: Path, manifest: str | None) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", default=".", help="project root to inspect")
+    parser.add_argument("--root", default=".", help="待检查项目的根目录")
     args = parser.parse_args()
     root = Path(args.root).resolve()
 

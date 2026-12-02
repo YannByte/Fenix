@@ -1,24 +1,11 @@
 #!/usr/bin/env python3
-"""Check punctuation and CJK/Latin mixing in prose, by locale.
+"""按语言检查标点和中日韩文字与拉丁文字混排。
 
-Flags half-width punctuation inside CJK sentences (including across a markdown
-emphasis marker, so `**标签**:` is caught), a comma or semicolon glued to the
-next Latin letter, half-width parens hugging a Han char, missing or wrong
-spacing between CJK and Latin, and em/en dashes. Skips fenced code blocks,
-inline code, URLs, and link targets so punctuation that belongs to code is
-never flagged.
+跳过围栏代码、行内代码、URL 和链接目标。自动模式依次判断假名、中日韩统一表意文字、韩文和英文。韩文检查预留。混合语言文本可明确指定 --lang。
 
-Run as: python3 check_punctuation.py [--lang LANG] [--fix] [FILE]
-  --lang  zh | en | ja | auto   (default: auto). auto classifies the whole
-          input by fixed priority: any kana is ja, else any CJK is zh, else
-          any Hangul is ko (reserved, skipped), else en. Pass --lang
-          explicitly for mixed-locale or predominantly-English text.
-  --fix   print corrected text to stdout (zero-ambiguity fixes only)
-  FILE    file to read; reads stdin when omitted
+用法：python3 check_punctuation.py [--lang LANG] [--fix] [FILE]
 
-Default mode prints findings and exits 1 when any exist, otherwise prints
-"punctuation: ok" and exits 0.
-"""
+省略 FILE 时从标准输入读取。--fix 将可确定的修正写到标准输出。默认模式有发现时退出 1。"""
 
 from __future__ import annotations
 
@@ -382,10 +369,10 @@ def iter_findings(text: str, lang: str) -> list[Finding]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check punctuation / CJK mixing by locale.")
-    parser.add_argument("file", nargs="?", help="File to read (default: stdin)")
+    parser = argparse.ArgumentParser(description="按语言检查标点与文字混排。")
+    parser.add_argument("file", nargs="?", help="待检查文件，省略时读取标准输入")
     parser.add_argument("--lang", default="auto", choices=["zh", "en", "ja", "auto"])
-    parser.add_argument("--fix", action="store_true", help="Print corrected text to stdout")
+    parser.add_argument("--fix", action="store_true", help="将修正后的文本写到标准输出")
     args = parser.parse_args()
 
     source = args.file or "-"

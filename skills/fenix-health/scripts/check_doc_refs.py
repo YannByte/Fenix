@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Check that doc references (@path, ~/.claude/..., docs/..., references/...) in
-AGENTS.md, CLAUDE.md, .claude/rules/*.md, and .claude/skills/*/SKILL.md resolve
-to real files. Prints `doc references: ok` on success, otherwise lists every
-MISSING reference with source location.
+"""检查项目指南、规则和技能入口中的文档引用，报告失效位置。
 
-Run as: python3 check_doc_refs.py [ROOT]
-ROOT defaults to the current working directory.
-"""
+用法：python3 check_doc_refs.py [ROOT]
+省略 ROOT 时使用当前目录。"""
 
 from __future__ import annotations
 
@@ -20,12 +16,22 @@ from pathlib import Path
 
 REF_RE = re.compile(
     r"(?<![\w/.-])("
-    r"@[A-Za-z0-9_~/.-]+(?:\.md|/)|"
+    r"@[A-Za-z0-9_~/.-]+(?:\.md|/(?![\w/<-]))|"
     r"~/\.claude/[A-Za-z0-9_/.-]+(?:\.md|/)|"
     r"(?:docs|references)/[A-Za-z0-9_/.-]+\.md"
     r")"
 )
 MAX_SOURCE_BYTES = 1_000_000
+SKILL_ROOT_GLOBS = ("skills/*/SKILL.md", ".claude/skills/*/SKILL.md", ".agents/skills/*/SKILL.md")
+
+
+def skill_root(source: Path, root: Path) -> Path | None:
+    parts = source.relative_to(root).parts
+    if len(parts) >= 3 and parts[0] == "skills":
+        return root.joinpath(*parts[:2])
+    if len(parts) >= 4 and parts[:2] in ((".claude", "skills"), (".agents", "skills")):
+        return root.joinpath(*parts[:3])
+    return None
 
 
 def safe_label(value: str, limit: int = 500) -> str:
@@ -113,11 +119,7 @@ def resolve_ref(source: Path, raw: str, root: Path, home: Path) -> Path:
         return Path(os.path.abspath(root / ref))
 
     if ref.startswith("references/"):
-        source_parts = source.relative_to(root).parts
-        if len(source_parts) >= 4 and source_parts[:2] == (".claude", "skills"):
-            skill_root = root.joinpath(*source_parts[:3])
-            return Path(os.path.abspath(skill_root / ref))
-        return Path(os.path.abspath(root / ref))
+        return Path(os.path.abspath((skill_root(source, root) or root) / ref))
 
     return Path(os.path.abspath(source.parent / ref))
 
@@ -153,7 +155,7 @@ def collect_scan_files(root: Path) -> list[Path]:
     for candidate in (root / "AGENTS.md", root / "CLAUDE.md"):
         if is_repo_file(candidate, root):
             scan_files.append(candidate)
-    for pattern in (".claude/rules/*.md", ".claude/skills/*/SKILL.md"):
+    for pattern in (".claude/rules/*.md", *SKILL_ROOT_GLOBS):
         scan_files.extend(
             path for path in sorted(root.glob(pattern)) if is_repo_file(path, root)
         )
@@ -162,12 +164,13 @@ def collect_scan_files(root: Path) -> list[Path]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", nargs="?", default=".", help="Project root (default: cwd)")
+    parser.add_argument("root", nargs="?", default=".", help="项目根目录，默认使用当前目录")
     args = parser.parse_args()
     root = Path(args.root).resolve()
     home = Path(os.environ.get("HOME", "")).expanduser()
 
     scan_files = collect_scan_files(root)
+    skill_roots = {path.parent for path in scan_files if skill_root(path, root) is not None}
 
     missing: list[str] = []
     unverifiable: list[str] = []
@@ -194,6 +197,17 @@ def main() -> int:
                 target = resolve_ref(path, raw, root, home)
                 status = target_status(target, raw, root, home)
                 source = path.relative_to(root)
+                if (
+                    status == "missing"
+                    and raw.startswith("references/")
+                    and source.as_posix() in ("AGENTS.md", "CLAUDE.md")
+                ):
+                    candidates = [
+                        base for base in skill_roots
+                        if target_status(base / raw, raw, root, home) == "exists"
+                    ]
+                    if len(candidates) == 1:
+                        status = "exists"
                 if status == "missing":
                     missing.append(
                         f"MISSING: {safe_label(source.as_posix())}:{lineno} "

@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Summarize the agent-instruction surface for a project.
+"""盘点项目的 Agent 指令、权限、钩子、路径规则与已启用技能。
 
-Inventories AGENTS.md / CLAUDE.md / Codex / Copilot / Gemini instruction files,
-parses Codex config.toml for project trust + plugin/feature state (with sensitive
-values redacted), and flags drift between Claude and Codex surfaces.
+核对 AGENTS.md、CLAUDE.md、Codex、Copilot 和 Gemini 的指令入口，读取 Codex 的项目信任与功能配置，并隐藏敏感值。插件缓存与已启用的技能分别处理。拒绝越过审计范围的符号链接。
 
-Run as: python3 check_agent_context.py [ROOT] [summary|deep]
-"""
+用法：python3 check_agent_context.py [ROOT] [summary|deep]"""
 
 from __future__ import annotations
 
@@ -473,6 +470,7 @@ def summarize_rule_context(
     always_files = 0
     always_words = 0
     always_units = 0
+    always_by_scope: Counter[str] = Counter()
     rule_files: list[tuple[str, Path]] = []
     seen_rules: set[Path] = set()
     for scope, rule_root in rule_roots:
@@ -511,6 +509,7 @@ def summarize_rule_context(
             always_files += 1
             always_words += words
             always_units += units
+            always_by_scope[scope] += 1
     ranked = sorted(
         path_counts,
         key=lambda selector: (path_units[selector], path_counts[selector], selector),
@@ -520,6 +519,7 @@ def summarize_rule_context(
     project_files, project_files_truncated = project_relative_files(root)
     match_evaluations = 0
     match_budget_exhausted = False
+    matched_rules: set[str] = set()
     for relative in project_files:
         matching: list[tuple[str, int, int]] = []
         for name, words, units, patterns in rule_entries:
@@ -536,6 +536,7 @@ def summarize_rule_context(
                 break
             if matched:
                 matching.append((name, words, units))
+                matched_rules.add(name)
         if match_budget_exhausted:
             break
         if matching:
@@ -548,7 +549,20 @@ def summarize_rule_context(
                 )
             )
     effective_loads.sort(key=lambda item: (item[0], item[2]), reverse=True)
+    # 只在本次遍历和匹配未截断时报告项目规则。全局规则也供其他项目使用。
+    dead_rules: list[str] = []
+    if not project_files_truncated and not match_budget_exhausted:
+        dead_rules = sorted(
+            name
+            for name, _, _, _ in rule_entries
+            if name.startswith("project:") and name not in matched_rules
+        )
     findings: list[str] = []
+    if dead_rules:
+        findings.append(
+            "path rules match no file in the scanned project: "
+            + ", ".join(safe_label(name) for name in dead_rules[:10])
+        )
     oversized_files: list[str] = []
     for scope, path in rule_files:
         text = read(path)
@@ -600,9 +614,12 @@ def summarize_rule_context(
         f"path_scoped_rule_files: {scoped_files}",
         f"path_scoped_rule_words: {scoped_words}",
         f"path_scoped_rule_context_units: {scoped_units}",
+        f"path_rules_matching_nothing: {len(dead_rules)}",
         f"always_loaded_rule_files: {always_files}",
         f"always_loaded_rule_words: {always_words}",
         f"always_loaded_rule_context_units: {always_units}",
+        "always_loaded_rule_scope: "
+        + " ".join(f"{scope}={always_by_scope[scope]}" for scope, _ in rule_roots),
         "largest_path_triggers:",
     ]
     if not ranked:
@@ -1558,10 +1575,10 @@ def summarize_pi_surface(root: Path, home: Path) -> tuple[str, list[str]]:
 def main() -> int:
     global _AUDIT_ROOT, _AUDIT_HOME
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", nargs="?", default=".", help="Repo root (default: cwd)")
+    parser.add_argument("root", nargs="?", default=".", help="仓库根目录，默认使用当前目录")
     parser.add_argument(
         "mode", nargs="?", default="summary", choices=("summary", "deep"),
-        help="Output detail level",
+        help="输出详细程度",
     )
     args = parser.parse_args()
     root = Path(args.root).resolve()

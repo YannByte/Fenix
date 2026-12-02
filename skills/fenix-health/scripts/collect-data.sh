@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Collect agent configuration data for health audit.
-# Outputs labeled sections for each data source.
-# Run from any directory; uses pwd as the project root.
+# 从待审计项目目录运行，以当前目录为项目根目录。采集结果按来源分区并脱敏。
+# Shell 负责调用和简单的存在性检查，结构化解析交给 Python。
 #
-# Known failure modes (for interpreting (unavailable) output):
-#   trusted Python missing  -> conversation, MCP/hooks/allowedTools, and skill-security sections print "(unavailable)"
-#   settings.local.json absent -> hooks, MCP, allowedTools all show "(unavailable)"; normal for global-settings-only projects
-#   MEMORY.md path          -> built via sed on pwd; unusual chars produce wrong project key; verify manually if (none) seems wrong
-#   Conversation scope      -> summary scans 3 recent previous project files across Claude/Codex; deep streams all previous project files; every file modified in the live window is excluded
-#   MCP token estimate      -> assumes ~25 tools/server, ~200 tokens/tool; treat as directional, not precise
+# 缺少受信任的 Python 时，会话、MCP、钩子、allowedTools 和技能安全检查可能显示 (unavailable)。
+# 只有全局设置的项目可能没有 settings.local.json，对应条目也可能显示 (unavailable)。
+# 当前路径含特殊字符时，自动推算的 MEMORY.md 路径可能不准。结果可疑时核对实际位置。
+# summary 从候选窗口读取最多三个既往项目会话，deep 扫描既往项目会话。两者都排除活跃窗口中修改的文件。
+# MCP 的估算按每个服务约 25 个工具、每个工具约 200 个词元计算，仅供粗略判断。
 set -euo pipefail
 
 P=$(pwd)
@@ -874,6 +872,11 @@ echo "local_claude_words: $(count_file_words "$P/CLAUDE.md")"
 echo "local_claude_cjk_chars: $(count_file_cjk_chars "$P/CLAUDE.md")"
 echo "local_claude_bytes: $(count_file_bytes "$P/CLAUDE.md")"
 echo "local_claude_context_units: $(count_file_context_units "$P/CLAUDE.md")"
+# 记录根目录 AGENTS.md 的体量，实际加载规则由宿主决定。
+echo "local_agents_words: $(count_file_words "$P/AGENTS.md")"
+echo "local_agents_cjk_chars: $(count_file_cjk_chars "$P/AGENTS.md")"
+echo "local_agents_bytes: $(count_file_bytes "$P/AGENTS.md")"
+echo "local_agents_context_units: $(count_file_context_units "$P/AGENTS.md")"
 echo "rules_words: $(rules_word_count always)"
 echo "rules_context_units: $(rules_context_unit_count always)"
 echo "path_scoped_rules_words: $(rules_word_count scoped)"

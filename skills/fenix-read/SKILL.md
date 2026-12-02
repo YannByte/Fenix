@@ -3,11 +3,11 @@ name: fenix-read
 description: "读取、总结、引用、分析或转换网页与 PDF，并按需保存；支持原生搜索不足时使用已授权的 DeepSeek 搜索。不用于普通本地文本文件。"
 license: LICENSE
 metadata:
-  when_to_use: "看这个链接, 读一下, 看看这个网页, 抓取网页, 搜不到, 换个搜索, DeepSeek 搜索, read this, check this URL, fetch this page, search with DeepSeek"
+  when_to_use: "读取链接、抓取网页、提取或保存 PDF、网页搜索结果不足、使用 DeepSeek 搜索"
   dispatch_intent: "网页与 PDF 读取、提取、分析和保存"
 ---
 
-# Fenix Read
+# Fenix 资料读取
 
 获取网页或 PDF 的有效正文，按请求总结、引用、分析、转换或保存。依据实际读到的内容作答，提取失败时说明限制。
 

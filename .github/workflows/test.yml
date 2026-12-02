@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test:
-    # Python 3.9 is unavailable on Ubuntu 26.04 (ubuntu-latest).
+    # 当前使用 Ubuntu 22.04，以运行矩阵中的 Python 3.9。
     runs-on: ubuntu-22.04
     strategy:
       matrix:
@@ -25,7 +25,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - name: Install development dependencies
+      - name: 安装开发依赖
         run: python -m pip install -r requirements-dev.txt
-      - name: Verify repository
+      - name: 验证仓库
         run: make test PYTHON=python

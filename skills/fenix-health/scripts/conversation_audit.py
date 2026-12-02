@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
-"""Stream Claude and Codex project JSONL into bounded, redacted health evidence.
+"""分析 Claude 与 Codex 的项目会话 JSONL，输出有界的脱敏信号及覆盖情况。
 
-Deep mode scans every previous session for signals. Summary mode scans up to
-three recent previous sessions from a bounded candidate window. Every file
-modified inside the live window is excluded so parallel active sessions cannot
-become evidence. Codex sessions are included when their session metadata resolves
-inside the target project root. This is a project-scoped audit unless the caller
-explicitly enables all-project mode.
-"""
+summary 在候选窗口中扫描最多三个此前会话，deep 扫描范围内所有既往会话。活跃窗口中修改的文件会被排除。Codex 会话依据元数据归属项目，跨项目扫描需显式选择。以结构化事件辨别平台中断，避免对复制的历史重复计数。"""
 
 from __future__ import annotations
 
@@ -913,17 +907,17 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     parser.add_argument(
         "--all-projects",
         action="store_true",
-        help="Explicit deep-audit mode: scan every project log under both roots",
+        help="明确选择深入审计时扫描两个根目录下各项目的日志",
     )
     args = parser.parse_args(list(argv) if argv is not None else None)
     if args.all_projects and args.mode != "deep":
-        parser.error("--all-projects requires deep mode")
+        parser.error("--all-projects 需要使用 deep 模式")
     if args.all_projects and args.project_root is not None:
-        parser.error("--all-projects cannot be combined with --project-root")
+        parser.error("--all-projects 与 --project-root 不能同时使用")
     if args.all_projects and args.codex_root is None:
-        parser.error("--all-projects requires --codex-root")
+        parser.error("使用 --all-projects 时需提供 --codex-root")
     if not args.all_projects and (args.codex_root is None) != (args.project_root is None):
-        parser.error("--codex-root and --project-root must be provided together")
+        parser.error("--codex-root 与 --project-root 必须同时提供")
     return audit(
         args.directory,
         args.mode,

@@ -1,8 +1,8 @@
-# Read Methods Reference
+# 读取方法
 
-## Helper Directory
+## 定位辅助脚本
 
-Resolve once for the built-in fetcher, Feishu, or WeChat helper. Replace `<skill-base-dir>` with the installed Read skill directory or the collection root:
+将 `<skill-base-dir>` 换成已安装的技能目录或技能库根目录。
 
 ```bash
 READ_SCRIPT_DIR=""
@@ -15,57 +15,53 @@ for candidate in \
   fi
 done
 if [ -z "$READ_SCRIPT_DIR" ]; then
-  echo "read helper scripts not found under the installed skill base; reinstall the read skill" >&2
+  echo "找不到读取脚本，请核对技能安装目录" >&2
   exit 1
 fi
 ```
 
-## Built-in Fetcher
+## 本地提取
+
+直接访问来源站点，在本地提取正文。失败时查看结构化诊断。
 
 ```bash
 bash "$READ_SCRIPT_DIR/fetch.sh" "{url}"
 ```
 
-The script owns extraction order and content checks: request the source site and extract locally first. On failure, inspect its structured stderr. Only when the user has opted into third-party extraction for a public URL, run:
+只有用户已同意并且链接公开时，才启用第三方提取。
 
 ```bash
 bash "$READ_SCRIPT_DIR/fetch.sh" --use-proxy "{url}"
 ```
 
-Do not send authenticated, internal, or otherwise sensitive URLs to third-party extraction services or reader plugins. An installed plugin is an optional reader under the same privacy boundary, not automatic permission to disclose a URL. If a reader returns JSON, extract its Markdown-bearing field before answering or saving.
+认证、内部或敏感链接只走已授权的来源通道。插件已安装不能代替用户同意。JSON 结果先提取正文，按请求交付。
 
-## DeepSeek Search and Fetch
+## DeepSeek 搜索与读取
 
-通过当前任务已授权的环境提供 `DEEPSEEK_API_KEY`，不要求写入永久 Shell 配置。缺少凭据时脚本退出 2，不发送请求。
+通过当前任务已授权的环境提供 `DEEPSEEK_API_KEY`。没有凭据时脚本退出 2，不发送请求。
 
 ```bash
 python3 "$READ_SCRIPT_DIR/deepseek.py" search "{query}" --count 10
 python3 "$READ_SCRIPT_DIR/deepseek.py" fetch "{url}"
 ```
 
-- `search` prints numbered results with URL, site, date, `authority` (0-4, 3+ is highly authoritative) and `score` (0-3, 1.5+ is a strong match), plus a 600-800 character summary. Summaries are DeepSeek's index-time snapshot, so read the page before quoting a fact from it.
-- The query is 1-128 characters and supports operators such as `site:`, `lang:` and `after:`. `--content` adds page bodies; `--json` returns the raw response.
-- 费用按服务提供方当前规则判断。客户端失败、空结果或超时不能证明服务端未处理或未计费；批量调用前规划必要查询，不将超时直接当作可无成本重试。
+查询长度为 1 至 128 字符。`--content` 请求页面内容，`--json` 保留原始结果。评级、相关性和摘要供筛选，引用事实前核对正文。费用以服务方现行规则为准，客户端超时、失败或空结果不能证明服务端未处理或未计费。
 
-## GitHub URLs
+## 读取 GitHub 文件
 
-GitHub file URLs (`github.com/user/repo/blob/...`) render heavy HTML. The proxy cascade often returns partial or nav-heavy content. Prefer:
+文件优先用仓库连接器、原始内容或已授权的 `gh`。非默认分支或指定提交需传入其 ref。
 
 ```bash
-# Raw file content (fastest)
-curl -sL "https://raw.githubusercontent.com/{user}/{repo}/{branch}/{path}"
+# 公开仓库的指定文件
+curl -fsSL "https://raw.githubusercontent.com/{user}/{repo}/{ref}/{path}"
 
-# Via gh CLI (works with private repos)
-gh api repos/{user}/{repo}/contents/{path} --jq '.content' | base64 -d
+# 用已授权的 gh 读取指定版本
+gh api -X GET "repos/{user}/{repo}/contents/{path}" -f ref="{ref}" --jq '.content' | base64 -d
 ```
 
-Use the built-in fetcher only as a fallback for public GitHub pages that are not raw file views (e.g., issue threads, README renders). Keep private content on the authenticated `gh` path.
+## 远程 PDF
 
-## PDF to Markdown
-
-### Remote PDF URL
-
-Download from the source site into a session temp directory and extract locally:
+下载到会话临时目录，用已有 PDF 提取能力。仅当用户已同意时，才将公开链接交给第三方读取服务。
 
 ```bash
 READ_PDF_DIR=$(mktemp -d)
@@ -73,18 +69,18 @@ curl -fL "{pdf_url}" -o "$READ_PDF_DIR/input.pdf"
 pdftotext -layout "$READ_PDF_DIR/input.pdf" -
 ```
 
-If local extraction fails, a third-party PDF reader may be used only for a public URL with user opt-in, under the same boundary as the built-in fetcher. Never treat failure as consent.
+## 本地 PDF
 
-### Local PDF file
+按可用工具选用 Marker、Poppler 或 pypdf。关注层次、表格和页码时，核对真实输出。
 
 ```bash
-# Best quality (requires: pip install marker-pdf)
+# 保留布局时可用 Marker
 marker_single /path/to/file.pdf --output_dir "${READ_OUTPUT_DIR:-/tmp/read-output}"
 
-# Fast, text-heavy PDFs (requires: brew install poppler)
+# 纯文本优先用 Poppler
 pdftotext -layout /path/to/file.pdf - | sed 's/\f/\n---\n/g'
 
-# Python fallback (requires pypdf)
+# 已安装 pypdf 时的回退
 python3 -c "
 import pypdf, sys
 r = pypdf.PdfReader(sys.argv[1])
@@ -92,41 +88,24 @@ print('\n\n'.join(p.extract_text() for p in r.pages))
 " /path/to/file.pdf
 ```
 
-Use `marker` when layout matters (papers, tables). Use `pdftotext` for speed.
+## 飞书文档
 
-## Feishu / Lark Document
-
-Use `READ_SCRIPT_DIR` from [Helper Directory](#helper-directory).
-
-Requires `requests` and Feishu app credentials:
+API 脚本需要 `requests`、已授权的应用凭据 `FEISHU_APP_ID`、`FEISHU_APP_SECRET`，以及 `docx:document:readonly` 和 `wiki:wiki:readonly`。它支持 docx 与 wiki，旧版 `/docs/` 需要有权限的转换或公开页面。
 
 ```bash
-pip install requests  # one-time setup
-export FEISHU_APP_ID=your_app_id
-export FEISHU_APP_SECRET=your_app_secret
 python3 "$READ_SCRIPT_DIR/fetch_feishu.py" "{url}"
 ```
 
-Supports: docx and wiki pages. Legacy `/docs/` pages are not supported by this script; convert them to docx first, or use a public-page fallback if the document is accessible without the API. App needs `docx:document:readonly` and `wiki:wiki:readonly` permissions.
-Output: YAML frontmatter (title, document_id, url) + Markdown body.
-
-Do not tell every user to install `lark-cli` up front. Use it as the user-login fallback when the API helper fails because app credentials are missing, or when the user explicitly prefers OAuth login over `FEISHU_APP_ID` / `FEISHU_APP_SECRET`:
+当用户选择 OAuth，或应用凭据不可用且已有 CLI 登录时，可使用下面的入口。安装和登录按任务授权执行。对返回的文档 JSON 提取正文后再交付。
 
 ```bash
-npm install -g @larksuite/cli  # one-time setup if lark-cli is absent
-lark-cli auth login            # one-time login
 lark-cli docs +fetch --doc "{url}" --format json
 ```
 
-`lark-cli docs +fetch` returns structured document JSON, not final Markdown. Extract and convert the useful content before answering; do not return raw JSON.
+## 微信公众号
 
-## WeChat Public Account
-
-Use [Built-in Fetcher](#built-in-fetcher) first, including its opt-in boundary for third-party extraction.
-
-If extraction fails, use the built-in Playwright script to read the source page in a local browser (requires ~300 MB one-time install):
+先用[本地提取](#本地提取)，失败后用本地浏览器脚本。脚本依赖 Playwright、Beautiful Soup、lxml 和 Chromium，已有授权时补齐依赖。
 
 ```bash
-pip install playwright beautifulsoup4 lxml && playwright install chromium
 python3 "$READ_SCRIPT_DIR/fetch_weixin.py" "{url}"
 ```
