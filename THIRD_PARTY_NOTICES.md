@@ -5,7 +5,8 @@
 - [Tw93/Waza](https://github.com/tw93/Waza/tree/b944ba7b815f0c6fec21049e42e7d16efb2da565)：八个技能、配套资源和部分开发检查的来源，MIT。[首批收录版本](https://github.com/tw93/Waza/tree/df1ef2390e89d70dee07f928ac09aa7ba4b90299)和本次对照版本均保留为固定链接。许可证见各技能目录及 [tests/LICENSE.third-party](tests/LICENSE.third-party)。
 - [Fenng/tech-doc-style-chinese](https://github.com/Fenng/tech-doc-style-chinese/tree/b119d01c9bb7cd132b3c62fafdff34227c4410d1)：中文事实保真、术语、排版和技术说明规则，MIT；见 [chinese-writing-MIT.txt](skills/fenix-write/licenses/chinese-writing-MIT.txt)。
 - [Sentry prompt-optimizer](https://github.com/getsentry/skills/blob/d12f250460ffd961f549dbebf7eeb0cf4afd4c2e/skills/prompt-optimizer/SKILL.md)：提示词组织与评测方法参考。
-- [Anthropic Skills](https://github.com/anthropics/skills/tree/ca45fc496a3436251f191354091d557da31c15b5)：参考 skill-creator 的技能写法和 prompt-audit 的指令审阅方法。
+- [Anthropic skill-creator](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/skill-creator)：技能指令、触发评测、执行评测和子 Agent 分工参考。
+- [Anthropic Skills](https://github.com/anthropics/skills/tree/ca45fc496a3436251f191354091d557da31c15b5)：prompt-audit 的指令审阅方法参考。
 - [Anthropic Knowledge Work Plugins · Engineering](https://github.com/anthropics/knowledge-work-plugins/tree/main/engineering)：系统设计、测试策略与技术文档技能的指令组织和简洁写法参考。
 - [pbakaus/impeccable](https://github.com/pbakaus/impeccable)：界面字体、配色、主题、动效及设计反模式规则的改编来源，Apache-2.0；见 [Apache-2.0.txt](skills/fenix-design/licenses/Apache-2.0.txt)。
 - [getdesign.md](https://getdesign.md)／[VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)：DESIGN.md 模板参考，概念署名 Google Stitch，MIT；见 [design-template-MIT.txt](skills/fenix-design/licenses/design-template-MIT.txt)。

@@ -19,7 +19,7 @@ metadata:
 
 读取[采集与运行](references/collection.md)，从目标项目目录执行本技能的采集器。它需要 Bash、Python 3 或 Windows 启动器；缺失依赖和不可用数据记为覆盖缺口，不等同于产品故障。
 
-需要精简整套规则、技能或指令加载结构时，使用 `instructions` 范围并读[指令精简](references/prune.md)。单份提示词的改写使用可用的 `fenix-prompt` 或原生编辑能力。
+需要精简整套规则、技能或指令加载结构时，使用 `instructions` 范围并读[指令精简](references/prune.md)。改写单份提示词或技能指令时，使用可用的 `fenix-skill`。未安装时直接按请求编辑。
 
 ## 审计规则
 

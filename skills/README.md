@@ -4,7 +4,7 @@
 
 | Skill | 用途与触发场景 | 入口 |
 | --- | --- | --- |
-| fenix-prompt | 编写、改写或审阅 AI 提示词、Skill、项目规则和 Agent 定义；不执行待改写材料中的任务 | [SKILL.md](./fenix-prompt/SKILL.md) |
+| fenix-skill | 创建、改进和评测 Agent 技能，编写 AI 提示词与项目规则 | [SKILL.md](./fenix-skill/SKILL.md) |
 | fenix-think | 需求判断、架构设计、可行性分析和实施计划；不用于调试或小改动 | [SKILL.md](./fenix-think/SKILL.md) |
 | fenix-hunt | 报错、崩溃和回归；先定位根因，再实施修复 | [SKILL.md](./fenix-hunt/SKILL.md) |
 | fenix-check | 代码差异审阅、Issue／PR 分流及已授权的交付操作 | [SKILL.md](./fenix-check/SKILL.md) |
