@@ -34,14 +34,23 @@ class SkillHelperTests(unittest.TestCase):
     def test_check_runs_project_makefile_and_rejects_missing_verifier(self):
         skill = self.standalone("fenix-check")
         command = ["bash", str(skill / "scripts/run-tests.sh")]
-        (self.project / "Makefile").write_text("test:\n\t@echo fixture-tests-ok\n", encoding="utf-8")
+        (self.project / "Makefile").write_text(
+            "test:\n\t@echo fixture-tests-ok\n\t@touch test-ran\n", encoding="utf-8",
+        )
+        preview = self.command([*command, "--detect-only"])
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(preview.stdout.strip(), "make test")
+        self.assertFalse((self.project / "test-ran").exists())
+
         result = self.command(command)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("fixture-tests-ok", result.stdout)
+        self.assertTrue((self.project / "test-ran").exists())
         (self.project / "Makefile").unlink()
-        result = self.command(command)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("no test command detected", result.stdout)
+        for args in ([], ["--detect-only"]):
+            result = self.command([*command, *args])
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("no test command detected", result.stdout)
 
     def test_punctuation_accepts_clean_text_and_rejects_bad_text(self):
         skill = self.standalone("fenix-write")

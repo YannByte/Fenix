@@ -1059,11 +1059,13 @@ else
   echo "(unavailable)"
 fi
 
-if [ "$MODE" = "deep" ]; then
 echo "=== MCP ACCESS DENIALS ==="
-print_mcp_access_denials
+if [ "$AUDIT_HINT" = "instructions" ]; then
+  echo "(out of scope: instruction and config audit, session history not read)"
+elif [ "$MODE" = "deep" ]; then
+  print_mcp_access_denials
 else
-  echo "=== MCP ACCESS DENIALS ===" ; echo "(skipped: summary mode; ask for a deep health audit or run collect-data.sh auto deep for access-denial scan)"
+  echo "(skipped: summary mode; ask for a deep health audit or run collect-data.sh auto deep for access-denial scan)"
 fi
 
 echo "[9/12] Agent config..."
